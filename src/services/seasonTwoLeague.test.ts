@@ -10,8 +10,8 @@ import { reviewedSchedule } from './reviewedSchedule';
 test('Season 2 workbook results agree with each team ladder and survive repeated merging', () => {
   const expected = [['basketball-sma-boys',63,38],['basketball-sma-girls',32,64],['volleyball-smp-boys',2,0],['volleyball-smp-girls',1,2]] as const;
   const matches = mergeGameDayResults([], REVIEWED_RESULT_SOURCES, SEASON_TWO_RESULTS);
-  assert.equal(matches.length, 6);
-  assert.equal(mergeGameDayResults(matches, REVIEWED_RESULT_SOURCES, SEASON_TWO_RESULTS).length, 6);
+  assert.equal(matches.length, 8);
+  assert.equal(mergeGameDayResults(matches, REVIEWED_RESULT_SOURCES, SEASON_TWO_RESULTS).length, 8);
   for (const [id, own, other] of expected) {
     const match = matches.find(m => m.teamId === id && m.opponent === 'STL')!;
     assert.deepEqual([match.scoreFor,match.scoreAgainst],[own,other]);
@@ -45,12 +45,12 @@ test('November 28 SMP volleyball uses one JAAC away fixture and two home fixture
     assert.deepEqual(homeUpcomingFixtures(fixtures).map(({ event, opponent, time }) =>
       [time, event.genderGroup, opponent, event.location, event.eventType, event.status, event.resultScore]
     ).sort(), [
-      ['08:00', 'Girls', 'ACG', 'SPH-LV', 'Home Game', 'Scheduled', undefined],
+            ['08:00', 'Girls', 'ACG', 'SPH-LV', 'Home Game', 'Finished', '2–0'],
       ['10:00', 'Girls', 'ACS', 'SPH-LV', 'Home Game', 'Scheduled', undefined],
-      ['11:00', 'Boys', 'ACG', 'ACG', 'Away Game', 'Scheduled', undefined],
+      ['11:00', 'Boys', 'ACG', 'ACG', 'Away Game', 'Finished', '2–0'],
     ]);
   }
-  assert.equal(SEASON_TWO_FIXTURES.filter(f => f.status === 'Finished').length, 6);
+  assert.equal(SEASON_TWO_FIXTURES.filter(f => f.status === 'Finished').length, 8);
 });
 
 test('November 21 BSJ scores use SPH perspective and finish both scheduled fixtures', () => {
