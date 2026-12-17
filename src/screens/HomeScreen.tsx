@@ -161,7 +161,9 @@ export default function HomeScreen({
               className="home-feed-switch flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1 text-xs font-bold"
             >
               {view.label}
-              <span className="min-w-6 rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums">{view.count}</span>
+              <span className="min-w-9 rounded-full px-1.5 py-0.5 text-xs font-bold tabular-nums">
+                {athleticsDataState.loading ? <><span aria-hidden="true">…</span><span className="sr-only">Loading count</span></> : view.count}
+              </span>
             </button>
           ))}
         </div>
@@ -255,7 +257,9 @@ export default function HomeScreen({
           {feedCount > 4 && (
             <nav aria-label={`${gameFeedView === 'results' ? 'Results' : 'Upcoming games'} pages`} className="home-feed-pages mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-1 border-t border-[var(--ui-line)] pt-2 text-xs font-bold">
               <button type="button" disabled={feedPage === 0} onClick={() => changeFeedPage(-1)} className="min-h-11 rounded-xl px-1">« {gameFeedView === 'results' ? 'Newer Results' : 'Previous Games'}</button>
-              <span role="status" className="tabular-nums text-[var(--ui-muted)]">{feedPage * 4 + 1}–{Math.min((feedPage + 1) * 4, feedCount)} of {feedCount}</span>
+              <span role="status" className="tabular-nums text-[var(--ui-muted)]">
+                {feedPage * 4 + 1}–{Math.min((feedPage + 1) * 4, feedCount)} of {athleticsDataState.loading ? '…' : feedCount}
+              </span>
               <button type="button" disabled={feedPage === lastPage} onClick={() => changeFeedPage(1)} className="min-h-11 rounded-xl px-1">{gameFeedView === 'results' ? 'Previous Results' : 'Next Games'} »</button>
             </nav>
           )}

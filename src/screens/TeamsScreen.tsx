@@ -36,7 +36,7 @@ export default function TeamsScreen({ onSelectTeam, athleticsDataState }: TeamsS
           const record = leagueRecords.get(team.id);
           return (
             <button key={team.id} type="button" data-gender={team.gender} className="directory-link"
-              aria-label={`${team.menuCode} ${team.displayName}${record ? `, ${record.wins} wins, ${record.losses} losses, ${record.points} points` : ''}`}
+              aria-label={`${team.menuCode} ${team.displayName}${record ? `, wins ${record.wins}, losses ${record.losses}, points ${record.points}` : ''}`}
               onClick={() => onSelectTeam(group.id, team.division, team.gender)}>
               <span className="directory-code">{team.menuCode}</span>
               <span>{team.shortName}</span>
