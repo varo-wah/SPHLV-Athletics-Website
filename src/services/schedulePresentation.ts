@@ -161,6 +161,9 @@ export function consolidateSharedScheduleEvents(events: ScheduleEvent[]) {
   });
 
   return [...groups.values()].flatMap((group) => {
+    // A shared time slot never implies a shared result.
+    if (group.some(event => event.status === 'Finished' || event.resultScore)) return group;
+
     const genders = new Set(group.map((event) => genderFromTeam(event.team)).filter(Boolean));
     if (!genders.has('boys') || !genders.has('girls')) return group;
 

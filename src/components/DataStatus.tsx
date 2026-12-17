@@ -1,8 +1,14 @@
 import { RefreshCw } from 'lucide-react';
 import { TEAM_CATALOG } from '../config/teamCatalog';
+import { SEASON_TWO_RESULT_SOURCES, SEASON_TWO_VERIFIED_AT } from '../data/seasonTwoLeague';
 import type { AthleticsDataState } from '../hooks/useAthleticsData';
 
 export default function DataStatus({ state, tab, teamId }: { state: AthleticsDataState; tab: string; teamId?: string }) {
+  const reviewedDate = new Date(SEASON_TWO_VERIFIED_AT).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Jakarta' });
+  // The refresh button checks Season 1 feeds, which share sport and gender with Season 2.
+  if (tab === 'TeamPage' && SEASON_TWO_RESULT_SOURCES.some(source => source.teamId === teamId)) {
+    return <p className="mx-6 mb-4 mt-8 border-t border-foreground/10 pt-4 text-xs text-foreground/60">JAAC Season 2 reviewed {reviewedDate}</p>;
+  }
   const team = TEAM_CATALOG.find(team => team.id === teamId);
   const teamSource = state.data.resultSourceStates.find(source => source.teamId === teamId);
   const sources = state.remoteSources.filter(source => tab === 'Standings'
@@ -20,7 +26,8 @@ export default function DataStatus({ state, tab, teamId }: { state: AthleticsDat
   return (
     <section aria-label="Data status" className="mx-6 mb-4 mt-8 flex items-center justify-between gap-4 border-t border-foreground/10 pt-4">
       <p role="status" aria-live="polite" className="text-xs leading-5 text-foreground/50">
-        {busy ? 'Checking for updates…' : unavailable ? 'Couldn’t update all data. Try again.' : dateLabel ? `Data updated ${dateLabel}` : 'Published athletics data'}
+        {tab === 'Home' && <span className="block">JAAC Season 2 reviewed {reviewedDate}</span>}
+        {busy ? 'Checking for updates…' : unavailable ? 'Couldn’t update all data. Try again.' : dateLabel ? `${tab === 'Home' ? 'Team feeds checked' : 'Data updated'} ${dateLabel}` : 'Published athletics data'}
       </p>
       <button
         type="button"

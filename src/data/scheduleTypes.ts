@@ -20,6 +20,8 @@ export interface ScheduleEvent {
   eventText: string;
   eventType: ScheduleEventType;
   location?: string | null;
+  /** A game played away from campus at a third school's venue. */
+  neutralSite?: boolean;
   opponent?: string | null;
   /** A multi-school session whose individual fixtures have not been published. */
   pairingsPending?: boolean;

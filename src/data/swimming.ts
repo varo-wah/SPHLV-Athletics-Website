@@ -8,9 +8,10 @@ export const ACSC_SWIMMING_2026 = {
   venue: 'Guardian Pool, YISS, Seoul, South Korea',
   timeZone: 'Asia/Seoul',
   sourceUrl: 'https://acscconference.com/swimming/',
+  resultsUrl: 'https://acscconference.com/wp-content/uploads/2026/11/2026-27-acsc-swim-complete-meet-results.pdf',
   bookletUrl: 'https://acscconference.com/wp-content/uploads/2026/10/2026-27-acsc-swimming-booklet-edited.pdf',
   livestreamUrl: 'https://www.youtube.com/@YISSPNGames/streams',
-  reviewedAt: '2026-10-29',
+  reviewedAt: '2026-12-17',
 } as const;
 
 // The live ACSC page still repeats SPH's 2025 names and grades. Do not publish

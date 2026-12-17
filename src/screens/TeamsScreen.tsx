@@ -80,7 +80,7 @@ export default function TeamsScreen({ onSelectTeam, athleticsDataState }: TeamsS
           {group.label}
         </h3>
         <span className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground/35">
-          {group.key === 'Volleyball-SMP' ? 'Standby' : `${group.teams.length} team${group.teams.length === 1 ? '' : 's'}`}
+          {group.teams.length} team{group.teams.length === 1 ? '' : 's'}
         </span>
       </div>
 

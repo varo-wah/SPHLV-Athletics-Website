@@ -4,17 +4,21 @@ import { REVIEWED_RESULT_SOURCES } from '../config/sheets';
 import { mergeGameDayResults } from './gamedayResults';
 import { reviewedSchedule } from './reviewedSchedule';
 
-test('new basketball result survives refresh without a remote sheet or invented game date', () => {
+test('the November 15 report is matched to the November 13 Lippo Cikarang game and survives refresh', () => {
   const results = mergeGameDayResults([], REVIEWED_RESULT_SOURCES);
   const basketball = results.filter(match => match.teamId === 'basketball-sma-boys');
   assert.equal(basketball.length, 1);
   assert.deepEqual([basketball[0].scoreFor, basketball[0].scoreAgainst, basketball[0].result], [54, 55, 'L']);
-  assert.equal(basketball[0].date, '');
+  assert.equal(basketball[0].date, '2026-11-13');
   assert.equal(basketball[0].reportedDate, '2026-11-15');
-  assert.equal(basketball[0].locationType, 'TBD');
+  assert.equal(basketball[0].locationType, 'Home');
   assert.match(basketball[0].highlights![0], /16–4 run/);
   assert.deepEqual(mergeGameDayResults(results, REVIEWED_RESULT_SOURCES), results);
-  assert.equal(reviewedSchedule([]).some(event => event.opponent === 'SPH Lippo Cikarang'), false);
+  const sessions = reviewedSchedule([]).filter(event => event.team === 'Varsity Boys Basketball' && event.date === basketball[0].date);
+  assert.deepEqual(sessions.map(e => [e.time, e.eventType, e.location, e.resultScore]), [
+    ['15:15', 'Practice', 'Gym 1', undefined], ['17:00', 'Home Game', 'Gym 1', '54–55'],
+  ]);
+  assert.equal(sessions[1].id, basketball[0].reviewedFixtureId);
 });
 
 test('girls JAAC championship uses the official game date and the reported sets and leaders', () => {

@@ -249,6 +249,8 @@ export default function TeamPageScreen({
     ...unscoredVolleyballFixtures(team?.id, completedResults).map(match => ({ kind: 'unscored' as const, match, timestamp: gameTimestamp(match.date, match.time) })),
   ].sort((a, b) => b.timestamp - a.timestamp);
   const standingsRows = rankStandings(standingsForDisplay);
+  const seasonTwoRecord = (isVarsityBasketball || isSmpVolleyball)
+    ? standingsRows.find(entry => entry.row.team === 'SPH-LV') : undefined;
   const gamesView = chosenGamesView ?? (upcomingEvents.length === 0 && resultEntries.length > 0 ? 'results' : 'upcoming');
   const allTeamsTied = standingsRows.length > 1 && standingsRows.every(entry => entry.rank === 1 && entry.isTied);
 
@@ -296,13 +298,10 @@ export default function TeamPageScreen({
             <h1 className="text-[clamp(1.15rem,5.2vw,2.25rem)] font-black uppercase leading-tight tracking-[-0.035em] text-foreground sm:text-3xl">
               {teamName}
             </h1>
-            {isSmpVolleyball && (
-              <div className="mt-2 space-y-2">
-                <p className="inline-flex rounded-full border border-border/10 bg-foreground/[0.04] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-foreground/65">{roster ? 'Season 2' : 'Season 2 · Standby'}</p>
-                <p className="text-xs leading-relaxed text-foreground/60">
-                  {hasSeasonTwoSchedule ? 'Schedule available' : 'Schedule awaiting confirmation'} · {roster ? `Roster confirmed · ${completedResults.length ? 'Results available.' : 'Results coming soon.'}` : 'Roster and results coming soon.'}
-                </p>
-              </div>
+            {seasonTwoRecord && (
+              <p className="mt-2 text-xs font-bold text-foreground/65">
+                JAAC Season 2 · {standingsRecordLabel(seasonTwoRecord.wins, seasonTwoRecord.draws, seasonTwoRecord.losses, sport)} · {seasonTwoRecord.pts} pts
+              </p>
             )}
             {team?.id === 'soccer-sma-boys' && completedResults.some(match => match.reviewedFixtureId === '2026-boys-soccer-jaac-semifinal') && (
               <p className="mt-2 text-sm font-semibold text-foreground/75"><strong>End of Season!</strong> Season 1 · JAAC semifinalists</p>
@@ -564,7 +563,7 @@ export default function TeamPageScreen({
 
           {activeSection === 'games' && (
             <section className="space-y-4" aria-label="Schedule and results">
-              {isSmpVolleyball && hasSeasonTwoSchedule && team && (
+              {(isVarsityBasketball || isSmpVolleyball) && hasSeasonTwoSchedule && team && (
                 <a
                   href={`#/schedule?season=Season+2&team=${team.menuCode}&scope=practices`}
                   className="inline-flex min-h-11 items-center rounded-xl border border-border/10 bg-subcard px-4 py-2 text-xs font-bold text-foreground/75 transition-colors hover:text-brand-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-maroon"
@@ -649,7 +648,7 @@ export default function TeamPageScreen({
                       </h3>
 
                       <span className="rounded-full border border-border/10 bg-subcard px-3 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-foreground/45">
-                        Master schedule
+                        {isVarsityBasketball || isSmpVolleyball ? 'School & JAAC' : 'Master schedule'}
                       </span>
                     </div>
 
@@ -662,8 +661,8 @@ export default function TeamPageScreen({
                     ) : upcomingEvents.length ===
                       0 ? (
                       <EmptyPanel
-                        title={isSmpVolleyball ? 'Match schedule coming soon' : 'No upcoming games'}
-                        body={isSmpVolleyball ? 'Confirmed SMP volleyball fixtures will appear here. Practices and tryouts are listed separately in Schedule.' : 'No future competitive events are listed for this team.'}
+                        title="No upcoming games"
+                        body="No future competitive events are listed for this team."
                       />
                     ) : (
                       <div className="team-games-grid space-y-3">

@@ -393,19 +393,16 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
     return consolidateSharedScheduleEvents(visibleEvents);
   }, [activeSeason, scheduleEvents]);
 
+  const matchingEvents = useMemo(() => seasonEvents.filter(event =>
+    eventMatchesTeamFilter(event, teamFilter) && (scheduleScope !== 'games' || isGameScheduleEvent(event))
+  ), [seasonEvents, teamFilter, scheduleScope]);
   const archivedWeeks = useMemo(
-    () => archivedWeekNames(seasonEvents, todayIso),
-    [seasonEvents, todayIso],
+    () => archivedWeekNames(matchingEvents, todayIso),
+    [matchingEvents, todayIso],
   );
-  const filteredEvents = useMemo(() => {
-    return seasonEvents.filter((event) => {
-      const eventWeek = event.week || 'Unassigned Week';
-      if (!showArchivedWeeks && archivedWeeks.has(eventWeek)) return false;
-      if (!eventMatchesTeamFilter(event, teamFilter)) return false;
-      if (scheduleScope === 'games' && !isGameScheduleEvent(event)) return false;
-      return true;
-    });
-  }, [archivedWeeks, scheduleScope, seasonEvents, showArchivedWeeks, teamFilter]);
+  const filteredEvents = useMemo(() => showArchivedWeeks ? matchingEvents
+    : matchingEvents.filter(event => !archivedWeeks.has(event.week || 'Unassigned Week')),
+  [archivedWeeks, matchingEvents, showArchivedWeeks]);
 
   const groupedEvents = useMemo(() => groupEventsByWeek(filteredEvents), [filteredEvents]);
   const visibleWeeks = Object.keys(groupedEvents).sort((a, b) => {
@@ -642,7 +639,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                             <div className="mb-2 flex flex-wrap items-center gap-2">
                               <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${EVENT_TYPE_STYLES[event.eventType]}`}>
                                 <span aria-hidden="true" className="mr-1.5">{EVENT_TYPE_EMOJIS[event.eventType]}</span>
-                                {event.eventType}
+                                {event.neutralSite ? 'Neutral' : event.eventType}
                               </span>
                               <span
                                 className="rounded-full border border-border/10 bg-foreground/[0.035] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/60"
@@ -790,7 +787,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                   <div className="divide-y divide-border/5">
                     {events.map((event, eventIndex) => {
                       const isToday = event.date === todayIso;
-                      const eventTypeLabel = event.eventType.replace(/\s+Game$/i, '');
+                      const eventTypeLabel = event.neutralSite ? 'Neutral' : event.eventType.replace(/\s+Game$/i, '');
                       const fixtureLines = scheduleFixtureLines(event);
                       const hasMultipleFixtures = fixtureLines.length > 1;
                       const eventTime = hasMultipleFixtures
@@ -818,7 +815,12 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                                   <p className="text-[13px] font-black uppercase tracking-[0.055em] text-foreground">
                                     {formatDate(event.date)}
                                   </p>
-                                  {eventTime && (
+                                  {event.sourceUrl && (
+                                    <span className="text-[11px] font-bold leading-snug text-foreground/70">
+                                      {event.team}
+                                    </span>
+                                  )}
+                                  {eventTime && !(event.timeZone && event.sourceUrl) && (
                                     <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-foreground/38">
                                       {eventTime}
                                     </span>
@@ -931,7 +933,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                     <div className="mb-3 flex flex-wrap items-center gap-2">
                       <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${EVENT_TYPE_STYLES[event.eventType]}`}>
                         <span aria-hidden="true" className="mr-1.5">{EVENT_TYPE_EMOJIS[event.eventType]}</span>
-                        {event.eventType}
+                        {event.neutralSite ? 'Neutral' : event.eventType}
                       </span>
                       <span
                         className="rounded-full border border-border/10 bg-foreground/[0.035] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/60"
@@ -946,13 +948,13 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                     </h4>
 
                     <div className="mt-3 grid gap-2 text-[11px] font-bold uppercase tracking-[0.13em] text-foreground/50 sm:grid-cols-2">
-                      {displayEventTime(event) && (
+                      {displayEventTime(event) && !(event.timeZone && event.sourceUrl) && (
                         <span className="inline-flex items-center gap-1.5">
                           <span aria-hidden="true">🕒</span>
                           {displayEventTime(event)}
                         </span>
                       )}
-                      {event.location && (
+                      {event.location && !event.sourceUrl && (
                         <span className="inline-flex items-center gap-1.5">
                           <span aria-hidden="true">📍</span>
                           {event.location}
