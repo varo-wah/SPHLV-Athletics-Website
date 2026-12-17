@@ -73,6 +73,7 @@ test('December JAAC games keep the SPH score, venue and outcome on both schedule
     assert.equal(f.status, 'Finished');
     assert.equal(f.resultScore, `${result.scoreFor}–${result.scoreAgainst}`);
     assert.equal(f.location, result.venue);
+    assert.equal(f.neutralSite, result.locationType === 'Neutral');
     assert.equal(f.eventType, result.locationType === 'Home' ? 'Home Game' : 'Away Game');
     return [f.date, f.time, f.genderGroup, f.opponent, f.location, result.locationType, f.resultScore, result.result].join(' ');
   });

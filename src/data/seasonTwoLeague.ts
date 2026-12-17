@@ -81,6 +81,7 @@ export const SEASON_TWO_FIXTURES: ScheduleEvent[] = datedGames.map(f => {
     level: table.level as DivisionTab, genderGroup: table.gender as GenderTab,
     eventText: home ? `${opponent} at SPH-LV` : `SPH-LV vs ${opponent}${f.locationType === 'Neutral' ? ' at ' + f.venue : ''}`,
     eventType: home ? 'Home Game' : 'Away Game',
+    neutralSite: f.locationType === 'Neutral',
     location: f.venue, opponent, time: f.time, timeZone: 'Asia/Jakarta',
     sourceUrl: f.school ? sheetSources.schoolMasterScheduleUrl : `https://docs.google.com/spreadsheets/d/${table.source}/edit`,
     sourceLabel: f.school ? 'School master schedule' : 'Official JAAC workbook',
