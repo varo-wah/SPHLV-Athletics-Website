@@ -53,6 +53,32 @@ test('combines matching boys and girls games with gendered descriptions', () => 
   assert.equal(isGameScheduleEvent(rows[0]), true);
 });
 
+test('shared JAAC slots keep each team’s final score under its own schedule filter', () => {
+  const boys = event({
+    id: 'boys-bsj', season: 'Season 2', date: '2026-11-21', time: '09:30',
+    team: 'Varsity Boys Basketball', level: 'SMA', eventType: 'Away Game',
+    eventText: 'SPH-LV vs BSJ', opponent: 'BSJ', location: 'BSJ',
+    status: 'Finished', resultScore: '43–51',
+  });
+  const girls: ScheduleEvent = {
+    ...boys, id: 'girls-bsj', team: 'Varsity Girls Basketball', genderGroup: 'Girls', resultScore: '57–32',
+  };
+  const rows = consolidateSharedScheduleEvents([boys, girls]);
+  assert.deepEqual(rows.filter(row => eventMatchesTeamFilter(row, 'VBB')), [boys]);
+  assert.deepEqual(rows.filter(row => eventMatchesTeamFilter(row, 'VGB')), [girls]);
+});
+
+test('one reported result neither hides nor scores the other team’s unreported fixture', () => {
+  const boys = event({ id: 'boys-game', eventType: 'Home Game', eventText: 'ACG at SPH-LV', status: 'Scheduled' });
+  const girls: ScheduleEvent = {
+    ...boys, id: 'girls-game', team: 'SMP Girls Basketball', genderGroup: 'Girls',
+    status: 'Finished', resultScore: '42–31',
+  };
+  for (const fixtures of [[boys, girls], [girls, boys]]) {
+    assert.deepEqual(consolidateSharedScheduleEvents(fixtures), fixtures);
+  }
+});
+
 test('removes a middle gender marker from a shared game description', () => {
   const rows = consolidateSharedScheduleEvents([
     event({ id: 'boys-game', team: 'Varsity Boys Volleyball', sportKey: 'Volleyball', level: 'SMA', eventType: 'Away Game', eventText: 'LV @ Boys KV', raw: 'LV @ Boys KV', opponent: 'KV' }),

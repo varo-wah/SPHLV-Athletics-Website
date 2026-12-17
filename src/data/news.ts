@@ -61,6 +61,41 @@ export interface NewsArticle {
 
 const PUBLISHED_NEWS_ARTICLES: readonly NewsArticle[] = [
   {
+    id: '2026-12-17-jaac-december-roundup',
+    title: 'Eagles Win Seven of Eight JAAC Games in December',
+    publishedAt: '2026-12-17', dateLabel: 'DECEMBER 17, 2026', category: 'GAME RECAP',
+    excerpt: 'SMP boys volleyball has yet to drop a set. Both varsity basketball teams head into the break at 3–1.',
+    image: eagleAppHomeBanner, imageAlt: 'SPH-LV Athletics Eagle App banner',
+    body: ['The SMP boys won all four sets they played at Global Jaya on December 12. Their 2–0 wins over SPH Kemang Village and hosts GJS took them to 4–0 in JAAC volleyball, with eight sets won and none lost.'],
+    sections: [
+      {
+        heading: 'SMP girls bounce back at Global Jaya',
+        paragraphs: ['The girls lost their opener to SPH-KV 1–2, then beat GJS 2–1 in their second match of the morning. They head into January with two wins and two losses.'],
+      },
+      {
+        heading: 'Four home wins for varsity basketball',
+        paragraphs: [
+          'Both teams beat ACG on December 5. The boys won 74–2 and the girls won 53–10.',
+          'A week later, the boys beat GJS 52–29 and the girls won 54–27. Each team now has a 3–1 league record and six points.',
+        ],
+      },
+      {
+        heading: 'January fixtures',
+        paragraphs: [
+          'On January 14, the SMP girls A team hosts ACS at 15:00 while both B teams have their SPH Cup tournament. The varsity basketball SPH Cup runs January 15–16, followed by the SMP volleyball A tournament on January 18–19.',
+          'The school lists both SMP volleyball teams at BSJ on January 16 at 09:30. JAAC still lists an undated game at SPH-LV. Check the venue with your coach before traveling.',
+          'Both varsity basketball teams visit JIS for Naga Night on January 22. The girls play at 16:00. The school lists the boys at 17:30 and JAAC lists 16:00, so confirm tipoff with your coach.',
+          'At SPH-KV on January 25, the girls play at 15:30 and the boys at 16:45. Both teams host ACS the next day at 16:00. All times are in WIB.',
+        ],
+      },
+      {
+        heading: 'ACSC basketball in February',
+        paragraphs: ['The ACSC basketball tournaments are scheduled for February 9–13. Faith Academy in Manila hosts the boys, and YISS in Seoul hosts the girls. Individual game times are still to come.'],
+      },
+    ],
+    publicationChannel: 'published',
+  },
+  {
     id: '2026-11-15-season-one-sports-report',
     title: 'Season 1: The Final Sports Report',
     publishedAt: '2026-11-15', dateLabel: 'SHARED NOVEMBER 15, 2026', category: 'SPORTS REPORT',

@@ -393,19 +393,16 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
     return consolidateSharedScheduleEvents(visibleEvents);
   }, [activeSeason, scheduleEvents]);
 
+  const matchingEvents = useMemo(() => seasonEvents.filter(event =>
+    eventMatchesTeamFilter(event, teamFilter) && (scheduleScope !== 'games' || isGameScheduleEvent(event))
+  ), [seasonEvents, teamFilter, scheduleScope]);
   const archivedWeeks = useMemo(
-    () => archivedWeekNames(seasonEvents, todayIso),
-    [seasonEvents, todayIso],
+    () => archivedWeekNames(matchingEvents, todayIso),
+    [matchingEvents, todayIso],
   );
-  const filteredEvents = useMemo(() => {
-    return seasonEvents.filter((event) => {
-      const eventWeek = event.week || 'Unassigned Week';
-      if (!showArchivedWeeks && archivedWeeks.has(eventWeek)) return false;
-      if (!eventMatchesTeamFilter(event, teamFilter)) return false;
-      if (scheduleScope === 'games' && !isGameScheduleEvent(event)) return false;
-      return true;
-    });
-  }, [archivedWeeks, scheduleScope, seasonEvents, showArchivedWeeks, teamFilter]);
+  const filteredEvents = useMemo(() => showArchivedWeeks ? matchingEvents
+    : matchingEvents.filter(event => !archivedWeeks.has(event.week || 'Unassigned Week')),
+  [archivedWeeks, matchingEvents, showArchivedWeeks]);
 
   const groupedEvents = useMemo(() => groupEventsByWeek(filteredEvents), [filteredEvents]);
   const visibleWeeks = Object.keys(groupedEvents).sort((a, b) => {

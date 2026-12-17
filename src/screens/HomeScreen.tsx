@@ -328,21 +328,24 @@ export default function HomeScreen({
                 <div className="min-w-0">
                   <div className="flex min-w-0 items-baseline gap-2 text-sm font-black uppercase tracking-[0.035em] text-foreground">
                     <span className="shrink-0">{fixture.teamCode}</span>
-                    {(!fixture.event.tournamentId || fixture.event.opponent) && <span className="text-[9px] text-foreground/35">VS</span>}
-                    <span className={fixture.event.tournamentId ? 'min-w-0 text-xs leading-snug' : 'truncate'}>{fixture.event.tournamentId && !fixture.event.opponent ? fixture.event.eventText.replace(/^ACSC /, '') : acscSchoolForName(fixture.opponent)?.shortName ?? fixture.opponent}</span>
+                    {(fixture.event.eventType !== 'Tournament' || fixture.event.opponent) && <span className="text-[9px] text-foreground/35">VS</span>}
+                    <span className={fixture.event.eventType === 'Tournament' ? 'min-w-0 text-xs leading-snug' : 'truncate'}>{fixture.event.eventType === 'Tournament' && !fixture.event.opponent ? fixture.event.eventText.replace(/^ACSC /, '') : acscSchoolForName(fixture.opponent)?.shortName ?? fixture.opponent}</span>
                   </div>
 
                   <p className="mt-1.5 text-[10px] font-black uppercase leading-relaxed tracking-[0.07em] text-foreground/75 dark:text-white/75">
                     {compactDate(fixture.event.date)} · {scheduleTimeLabel({ ...fixture.event, time: fixture.time })} ·{' '}
                     {fixture.event.tournamentId ? 'ACSC' : fixture.event.eventType.replace(' Game', '')}
                   </p>
+                  {fixture.event.season === 'Season 2' && fixture.event.details && (
+                    <p className="mt-1 text-xs leading-snug text-foreground/75">{fixture.event.details}</p>
+                  )}
                   {acscTournamentForEvent(fixture.event) && <a href={acscTournamentForEvent(fixture.event)!.livestreamUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-9 items-center text-[11px] font-bold text-brand-maroon underline underline-offset-2 dark:text-red-300">Watch on YouTube</a>}
                 </div>
 
                 {fixture.event.tournamentId && acscSchoolForName(fixture.event.opponent) ? (
                   <img src={acscSchoolForName(fixture.event.opponent)!.logo} alt={`${acscSchoolForName(fixture.event.opponent)!.name} logo`} className="h-10 w-10 rounded-full bg-white object-contain p-1" />
-                ) : fixture.event.tournamentId ? (
-                  <Trophy size={24} className="text-brand-maroon dark:text-red-300" aria-label="ACSC tournament round" />
+                ) : fixture.event.tournamentId || fixture.event.eventType === 'Tournament' ? (
+                  <Trophy size={24} className="text-brand-maroon dark:text-red-300" aria-label="Tournament round" />
                 ) : /\bcup\b/i.test(`${fixture.opponent} ${fixture.event.eventText}`) ? (
                   <span role="img" aria-label="Cup game" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-sm">🏆</span>
                 ) : (
@@ -545,6 +548,7 @@ export default function HomeScreen({
                               : 'Schedule pending'}
                           </span>
                         </p>
+                        {nextEvent?.season === 'Season 2' && nextEvent.details && <p className="mt-2 text-xs">{nextEvent.details}</p>}
                       </div>
 
                       <div className="min-w-0 rounded-2xl border border-brand-red/8 bg-white/55 p-3 dark:border-white/8 dark:bg-white/[0.025]">

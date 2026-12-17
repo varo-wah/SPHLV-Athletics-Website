@@ -1,13 +1,17 @@
 import type { GameDayUpdate } from './gamedayUpdates';
 
-// Mark Heil, GameDay Summaries, November 15 at 17:21. Neither the post nor the
-// accessible school schedule confirms the match date, time, venue or competition.
+// GameDay provided the score on November 15. The updated school calendar
+// identifies the game in Season 2 C17, separate from the preceding practice.
+export const LIPPO_CIKARANG_GAME = {
+  fixtureId: '2026-varsity-boys-basketball-lippo-cikarang-reported-nov15',
+  teamId: 'basketball-sma-boys', date: '2026-11-13', reportedDate: '2026-11-15',
+  opponent: 'SPH Lippo Cikarang', scoreFor: 54, scoreAgainst: 55,
+  newFixture: { time: '17:00', venue: 'Gym 1', locationType: 'Home' },
+} as const;
+
 export const NOVEMBER_16_UPDATES: GameDayUpdate[] = [
   {
-    fixtureId: '2026-varsity-boys-basketball-lippo-cikarang-reported-nov15',
-    teamId: 'basketball-sma-boys', date: '', reportedDate: '2026-11-15',
-    opponent: 'SPH Lippo Cikarang', scoreFor: 54, scoreAgainst: 55,
-    newFixture: { time: '', venue: '', locationType: 'TBD' },
+    ...LIPPO_CIKARANG_GAME,
     details: {
       highlights: ['The Eagles rallied from 38–51 down entering the fourth quarter with a 16–4 run, but their final shot missed in a 54–55 loss to SPH Lippo Cikarang.',
         'Kiano scored 12 of his team-high 14 points in the fourth quarter and led the team with eight rebounds.'],

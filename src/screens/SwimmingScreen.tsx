@@ -44,6 +44,7 @@ export default function SwimmingScreen({ state }: { state: AthleticsDataState })
       </div>
       <a href={ACSC_SWIMMING_2026.livestreamUrl} target="_blank" rel="noreferrer" className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-maroon px-4 py-3 text-sm font-bold text-white"><Play size={16} aria-hidden="true" />Watch on YISSPN<ArrowUpRight size={15} aria-hidden="true" /></a>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-foreground/60">
+        <a href={ACSC_SWIMMING_2026.resultsUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Full meet results (PDF)<ArrowUpRight size={12} aria-hidden="true" /></a>
         <a href={ACSC_SWIMMING_2026.bookletUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Meet booklet<ArrowUpRight size={12} aria-hidden="true" /></a>
         <a href={ACSC_SWIMMING_2026.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">Official championship page<ArrowUpRight size={12} aria-hidden="true" /></a>
       </div>
@@ -72,6 +73,7 @@ export default function SwimmingScreen({ state }: { state: AthleticsDataState })
         <div className="rounded-2xl border border-border/10 bg-card p-5">
           <h2 className="text-xl font-black">ACSC championship results</h2>
           <p className="mt-1 text-xs text-foreground/55">29–31 October 2026 · Seoul</p>
+          <p className="mt-3 text-sm leading-relaxed">SPH-LV placed seventh overall with 451.5 points. The girls finished sixth with 290.5 points and the boys finished seventh with 161.</p>
           <p className="mt-3 text-sm leading-relaxed">{SWIM_MEDAL_HIGHLIGHT} Mingze Lee scored in five events. His best finish was eighth in the 200 individual medley.</p>
           <a href={resultsPoster} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-maroon dark:text-white">Open the Eagles meet poster<ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>

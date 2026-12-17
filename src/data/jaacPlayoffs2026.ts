@@ -17,9 +17,12 @@ const otherPlayoffMatches: Record<string, JaacPlayoffMatch[]> = {
     { stage: 'Semifinal', schools: ['GJS', 'BSJ'], scores: [3, 2], date: '2026-10-31' },
     { stage: 'Third place', schools: ['STL', 'BSJ'], scores: [2, 1], date: '2026-10-31' },
   ],
+  'volleyball-sma-girls': [
+    { stage: 'Semifinal', schools: ['JIS', 'ACG'], scores: null, date: '2026-11-04' },
+  ],
   'soccer-sma-boys': [
     { stage: 'Semifinal', schools: ['GJS', 'STL'], scores: [4, 1] },
-    { stage: 'Final', schools: ['GJS', 'BSJ'], scores: null },
+    { stage: 'Final', schools: ['GJS', 'BSJ'], scores: [1, 0], date: '2026-11-11' },
   ],
   'soccer-sma-girls': [
     { stage: 'Semifinal', schools: ['STL', 'SPH-KV'], scores: [4, 3], date: '2026-10-24' },

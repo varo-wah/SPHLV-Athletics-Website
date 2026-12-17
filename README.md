@@ -2,7 +2,7 @@
 
 SPH LV Athletics has two release channels built from the same codebase:
 
-- Firebase Hosting serves the public site. Season 1 includes varsity soccer, varsity volleyball and SMP basketball. Season 2 adds varsity boys’ and girls’ basketball from the school’s 2026–27 master schedule. Swimming and cross country have dedicated team pages.
+- Firebase Hosting serves the public site. Season 1 includes varsity soccer, varsity volleyball and SMP basketball. Season 2 adds varsity basketball and SMP volleyball. Swimming and cross country have dedicated team pages.
 - The complete in-progress sports and season catalog is viewed locally from the `prototype` branch.
 
 ## Release Channels
@@ -49,7 +49,9 @@ npm run build:prototype
 
 ## Team Results Sheets
 
-Schedules and upcoming games continue to come only from the full master schedule. Completed results are loaded independently from six team-owned Google Sheets every 60 seconds. Each published `Results` tab must expose exactly these columns:
+Season 2 uses [reviewed JAAC workbooks](docs/sources/athletics-2026-12-17.md) for league fixtures, results and standings. Update all four tables in `src/data/seasonTwoLeagueSnapshot.json` together and verify them against the corresponding schedules. A missing date stays null until JAAC confirms it. The school master schedule supplies practices and provisional sessions. The automatic CSV refresh does not update these four league tables.
+
+Season 1 loads completed results from six team-owned Google Sheets through the published cache and adds reviewed competition results. Each published `Results` tab must expose exactly these columns:
 
 ```text
 Date | Time | Location | Home Team | Home Score | Away Team | Away Score
