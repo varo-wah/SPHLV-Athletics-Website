@@ -1,5 +1,5 @@
 import '../styles/home-responsive.css';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Newspaper } from 'lucide-react';
 import { IS_PROTOTYPE } from '../config/launchSports';
 import { visibleNewsArticles } from '../data/news';
@@ -14,14 +14,15 @@ const NEWS_FILTERS = [
 type NewsFilter = typeof NEWS_FILTERS[number]['id'];
 const RECAP_CATEGORIES = new Set(['GAME RECAP', 'GAMEDAY RECAP', 'SPH CUP', 'SWIMMING']);
 
-function scrollToPageTop() {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+interface NewsScreenProps {
+  selectedArticleId: string | null;
+  onArticleChange: (id: string | null) => void;
 }
 
-export default function NewsScreen({ initialArticleId = null }: { initialArticleId?: string | null }) {
+export default function NewsScreen({ selectedArticleId, onArticleChange }: NewsScreenProps) {
   const articles = useMemo(() => visibleNewsArticles(IS_PROTOTYPE), []);
-  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(initialArticleId);
+  const returnTo = useRef<{ id: string; top: number } | null>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
   const [activeFilter, setActiveFilter] = useState<NewsFilter>('all');
   const selectedArticle = articles.find((article) => article.id === selectedArticleId) || null;
   const filteredArticles = articles.filter((article) => {
@@ -31,24 +32,36 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
   });
 
   const openArticle = (article: NewsArticle) => {
-    setSelectedArticleId(article.id);
-    scrollToPageTop();
+    returnTo.current = { id: article.id, top: window.scrollY };
+    onArticleChange(article.id);
   };
 
-  const closeArticle = () => {
-    setSelectedArticleId(null);
-    scrollToPageTop();
-  };
+  // Keep the reader's position and keyboard focus when returning to a filtered list.
+  useLayoutEffect(() => {
+    if (selectedArticle) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      backButton.current?.focus({ preventScroll: true });
+    } else if (returnTo.current) {
+      const { id, top } = returnTo.current;
+      window.scrollTo({ top, behavior: 'instant' });
+      document.getElementById(`news-row-${id}`)?.focus({ preventScroll: true });
+      returnTo.current = null;
+    } else {
+      // Articles opened from Home have no previous list position.
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [selectedArticle]);
 
   if (selectedArticle) {
     const isSample = selectedArticle.publicationChannel === 'prototype';
 
     return (
-      <article className="news-article animate-in fade-in duration-500 mt-4 space-y-5 px-4 pb-8 sm:px-6 lg:px-8">
+      <article className="news-article mt-4 space-y-5 px-4 pb-8 sm:px-6 lg:px-8">
         <button
           type="button"
-          onClick={closeArticle}
-          className="inline-flex items-center gap-2 rounded-full border border-border/10 bg-subcard px-4 py-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/60 transition-colors hover:border-[#B5413F]/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B5413F]"
+          ref={backButton}
+          onClick={() => onArticleChange(null)}
+          className="news-back inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-bold"
         >
           <ArrowLeft size={15} />
           Back to News
@@ -58,10 +71,10 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
           {selectedArticle.posterImages ? (
             <div className="border-b border-border/10 bg-foreground/[0.025] p-5 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#5A1C2C] px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-white">
+                <span className="rounded-full bg-[#5A1C2C] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                   {selectedArticle.category}
                 </span>
-                <span className="text-[9px] font-black uppercase tracking-[0.16em] text-foreground/48">
+                <span className="text-xs font-bold uppercase tracking-wide text-[var(--ui-muted)]">
                   {selectedArticle.dateLabel}
                 </span>
               </div>
@@ -70,19 +83,19 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
               </h2>
             </div>
           ) : (
-            <div className="relative h-64 overflow-hidden sm:h-96">
-              <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="relative flex min-h-64 items-end overflow-hidden bg-black sm:min-h-96">
+              <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/60 to-black/10" />
               <img
                 src={selectedArticle.image}
                 alt={selectedArticle.imageAlt}
-                className="h-full w-full object-cover object-top opacity-90"
+                className="absolute inset-0 h-full w-full object-cover object-top opacity-90"
               />
-              <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-8">
+              <div className="relative z-20 w-full p-5 pt-16 sm:p-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#5A1C2C] px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-white">
+                  <span className="rounded-full bg-[#5A1C2C] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
                     {selectedArticle.category}
                   </span>
-                  <span className="text-[9px] font-black uppercase tracking-[0.16em] text-white/60">
+                  <span className="text-xs font-bold uppercase tracking-wide text-white">
                     {selectedArticle.dateLabel}
                   </span>
                 </div>
@@ -142,7 +155,7 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
               </div>
             )}
 
-            <div className="news-article-copy max-w-3xl space-y-4 text-sm font-medium leading-7 text-foreground/58 sm:text-base">
+            <div className="news-article-copy max-w-3xl space-y-4 text-sm font-medium leading-7 text-[var(--ui-muted)] sm:text-base">
               {selectedArticle.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -177,7 +190,7 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
   }
 
   return (
-    <div className="news-screen animate-in fade-in duration-500 mt-4 space-y-6 px-4 pb-8 sm:px-6 lg:px-8">
+    <div className="news-screen mt-4 space-y-6 px-4 pb-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-center gap-3 px-2">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#5A1C2C]/20">
           <Newspaper className="text-foreground/80" size={20} />
@@ -186,14 +199,13 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
       </div>
 
       {articles.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter news by format">
+        <div className="news-filters" role="group" aria-label="Filter news by format">
           {NEWS_FILTERS.map((filter) => (
             <button
               key={filter.id}
               type="button"
               aria-pressed={activeFilter === filter.id}
               onClick={() => setActiveFilter(filter.id)}
-              className={`min-h-11 rounded-full border px-4 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-maroon ${activeFilter === filter.id ? 'border-brand-maroon bg-brand-maroon text-white' : 'border-border/10 bg-subcard text-foreground/70 hover:text-foreground'}`}
             >
               {filter.label}
             </button>
@@ -209,17 +221,17 @@ export default function NewsScreen({ initialArticleId = null }: { initialArticle
           <h2 className="mt-5 text-3xl font-black uppercase tracking-[0.12em] text-foreground">
             Coming Soon
           </h2>
-          <h3 className="mt-3 text-sm font-medium uppercase tracking-[0.08em] text-foreground/60">
+          <h3 className="mt-3 text-sm font-medium uppercase tracking-[0.08em] text-[var(--ui-muted)]">
             No news published yet
           </h3>
-          <p className="mx-auto mt-3 max-w-md text-sm font-medium leading-relaxed text-foreground/48">
+          <p className="mx-auto mt-3 max-w-md text-sm font-medium leading-relaxed text-[var(--ui-muted)]">
             Approved Eagles Athletics stories will appear here when they are ready.
           </p>
         </section>
       ) : (
         <div className="news-story-grid space-y-2">
           {filteredArticles.length === 0 && (
-            <p role="status" className="py-8 text-center text-sm text-foreground/60">
+            <p role="status" className="py-8 text-center text-sm text-[var(--ui-muted)]">
               No {activeFilter === 'reports' ? 'video reports' : 'written recaps'} published yet.
             </p>
           )}

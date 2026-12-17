@@ -1,11 +1,11 @@
 import ResourcesScreen from './screens/ResourcesScreen';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useHashRoute, navigateHash } from './hooks/useHashRoute';
 import { parseRoute } from './services/navigation';
 import { findTeam } from './config/teamCatalog';
 import { IS_PROTOTYPE } from './config/launchSports';
 import DataStatus from './components/DataStatus';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { AppTab, SportTab, GenderTab, DivisionTab } from './types';
 import BottomNav from './components/BottomNav';
 import TopBar from './components/TopBar';
@@ -58,25 +58,34 @@ function AthleticsApp() {
   const reduceMotion = useReducedMotion();
 
   const athleticsDataState = useAthleticsData();
+  const screenKey = route.enduranceSport ?? route.team?.id ?? activeTab;
+
+  // Swap screens at the top before paint. Query changes (filters, calendar) stay in place.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [screenKey]);
 
   const handleTabChange = (tab: AppTab) => {
     if (tab === 'News') {
       setNewsArticleId(null);
     }
+    if (screenKey === tab) {
+      // The news list restores its own scroll position on return from an article.
+      if (tab === 'News' && newsArticleId) return;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+      return;
+    }
     navigateHash(`#/${tab.toLowerCase()}`);
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 
   const navigateToNews = (articleId?: string) => {
     setNewsArticleId(articleId || null);
     navigateHash('#/news');
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 
   const navigateToTeam = (sport: SportTab, division: DivisionTab, gender: GenderTab) => {
     const team = findTeam(sport, division, gender);
     navigateHash(team && isLaunchTeamSelection(sport, division, gender) ? `#/teams/${team.id}` : '#/teams');
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 
   const activeScreen = (() => {
@@ -88,8 +97,6 @@ function AthleticsApp() {
         <HomeScreen
           athleticsDataState={athleticsDataState}
           onNavigateToNews={navigateToNews}
-          onNavigateToTeam={navigateToTeam}
-          onBrowseTeams={() => handleTabChange('Teams')}
         />
       );
     }
@@ -125,7 +132,7 @@ function AthleticsApp() {
       );
     }
     if (activeTab === 'Standings') return <StandingsScreen athleticsDataState={athleticsDataState} />;
-    if (activeTab === 'News') return <NewsScreen initialArticleId={newsArticleId} />;
+    if (activeTab === 'News') return <NewsScreen selectedArticleId={newsArticleId} onArticleChange={setNewsArticleId} />;
     return <LoginScreen />;
   })();
 
@@ -145,17 +152,14 @@ function AthleticsApp() {
             setLayout(next);
           }}
         />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={route.enduranceSport ?? route.team?.id ?? activeTab}
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
-            transition={PAGE_TRANSITION}
-          >
-            {activeScreen}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={screenKey}
+          initial={reduceMotion ? false : { opacity: 0.88, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={PAGE_TRANSITION}
+        >
+          {activeScreen}
+        </motion.div>
 
         {['Home', 'TeamPage', 'Standings'].includes(activeTab) && (
           <DataStatus state={athleticsDataState} tab={activeTab} teamId={route.team?.id} />

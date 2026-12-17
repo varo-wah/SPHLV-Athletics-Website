@@ -7,10 +7,10 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
 export const BasketballIcon = ({ size = 24, ...props }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0" {...props}>
     <circle cx="12" cy="12" r="10" />
-    <path d="M5.636 5.636a9 9 0 0 1 12.728 12.728" />
-    <path d="M18.364 5.636a9 9 0 0 0-12.728 12.728" />
-    <line x1="12" y1="2" x2="12" y2="22" />
-    <line x1="2" y1="12" x2="22" y2="12" />
+    <g transform="rotate(-32 12 12)" strokeWidth="1.65">
+      <path d="M12 2v20M2 12h20" />
+      <path d="M5.4 4.5c4.2 4.2 4.2 10.8 0 15M18.6 4.5c-4.2 4.2-4.2 10.8 0 15" />
+    </g>
   </svg>
 );
 

@@ -1,5 +1,5 @@
-import { Link as LinkIcon, Images, Instagram, LogOut, Monitor, Moon, Smartphone, Sun, UserRound, Youtube } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { Link as LinkIcon, Menu, Images, Instagram, LogOut, Monitor, Moon, Smartphone, Sun, UserRound, Youtube } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { IS_PROTOTYPE } from '../config/launchSports';
@@ -27,22 +27,25 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
   const { loading, signOutUser, user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
+  const reduced = useReducedMotion();
 
   return (
-    <header className={`sph-topbar ${isHome ? 'sph-topbar-home' : ''} flex items-center justify-between px-4 py-4 sticky top-0 z-50 bg-header/90 backdrop-blur-md border-b border-border/70 dark:border-border/5`}>
+    <header className={`sph-topbar ${isHome ? 'sph-topbar-home' : ''} flex items-center justify-between px-4 py-3 sticky top-0 z-50 bg-header/90 backdrop-blur-md border-b border-border/70 dark:border-border/5`}>
       <div className="sph-topbar-brand flex min-w-0 items-center gap-3">
         <motion.button
           type="button"
           aria-label="Open teams menu"
-          className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#C1121F]/15 bg-white transition-colors hover:border-[#C1121F]/35 dark:border-white/10 dark:bg-white/90"
+          aria-haspopup="dialog"
+          className="sph-menu-trigger"
           onClick={onOpenMenu}
           whileTap={{ scale: PRESS_SCALE }}
           transition={PRESS_TRANSITION}
         >
+          <Menu size={18} aria-hidden="true" />
           <img
             src="https://res.cloudinary.com/dpgt445lg/image/upload/v1775384563/image_13_obe33c.png"
             alt=""
-            className="h-9 w-12 object-contain"
+            className="h-8 w-10 object-contain"
             aria-hidden="true"
           />
         </motion.button>
@@ -56,7 +59,7 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
                 rel="noopener noreferrer"
                 aria-label={label}
                 title={label}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/10 bg-foreground/[0.035] text-foreground/55 transition-colors hover:border-brand-maroon/30 hover:text-brand-maroon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
+                className="sph-icon-control"
                 whileTap={{ scale: 0.94 }}
                 transition={PRESS_TRANSITION}
               >
@@ -74,7 +77,7 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
             ))}
           </nav>
         ) : (
-          <span className="truncate text-xs font-black uppercase tracking-[0.14em] text-[#1F2937] dark:text-foreground sm:text-sm">
+          <span className="sph-wordmark truncate text-xs font-black uppercase tracking-[0.14em] text-[#1F2937] dark:text-foreground sm:text-sm">
             LV Eagle App
           </span>
         )}
@@ -85,45 +88,45 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
         )}
       </div>
       <nav aria-label="Main navigation" className="sph-desktop-nav">
-        {(['Home', 'Teams', 'Schedule', 'News'] as const).map(tab => (
-          <button key={tab} type="button" onClick={() => onTabChange(tab)}
-            aria-current={activeTab === tab || (tab === 'Teams' && activeTab === 'TeamPage') ? 'page' : undefined}
-            className="sph-desktop-nav-link">{tab}</button>
-        ))}
+        {(['Home', 'Teams', 'Schedule', 'News'] as const).map(tab => {
+          const current = activeTab === tab || (tab === 'Teams' && activeTab === 'TeamPage');
+          return (
+            <button key={tab} type="button" onClick={() => onTabChange(tab)}
+              aria-current={current ? 'page' : undefined} className="sph-desktop-nav-link">
+              {current && <motion.span aria-hidden="true" className="sph-nav-indicator"
+                layoutId="desktop-nav-active" transition={reduced ? { duration: 0 } : QUICK_TRANSITION} />}
+              <span className="relative">{tab}</span>
+            </button>
+          );
+        })}
       </nav>
       <div className="sph-account-actions flex shrink-0 items-center gap-2 sm:gap-3">
         <motion.button
           type="button"
           onClick={toggleTheme}
-          className="text-[#7F1D1D] hover:text-[#C1121F] flex items-center justify-center dark:text-foreground dark:hover:text-foreground/80"
+          className="sph-icon-control"
           aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
           aria-pressed={isDark}
           whileTap={{ scale: 0.9 }}
           transition={PRESS_TRANSITION}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={isDark ? 'sun' : 'moon'}
-              className="flex items-center justify-center"
-              initial={{ opacity: 0, rotate: -28, scale: 0.8 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 28, scale: 0.8 }}
-              transition={QUICK_TRANSITION}
-            >
-              {isDark ? <Sun size={20} /> : <Moon size={20} />}
-            </motion.span>
-          </AnimatePresence>
+          <motion.span key={theme} className="flex" aria-hidden="true"
+            initial={reduced ? false : { rotate: -24, scale: 0.9 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={QUICK_TRANSITION}>
+            {isDark ? <Sun size={19} /> : <Moon size={19} />}
+          </motion.span>
         </motion.button>
         {user ? (
-          <div className="flex min-w-0 items-center gap-2 rounded-full border border-border/10 bg-foreground/[0.035] px-3 py-1.5">
-            <UserRound size={14} className="shrink-0 text-[#C1121F] dark:text-[#D85A57]" />
+          <div className="flex min-w-0 items-center gap-2">
+            <UserRound size={14} className="sph-account-email hidden shrink-0 text-[var(--ui-accent)]" />
             <span className="sph-account-email hidden max-w-[128px] truncate text-[10px] font-black uppercase tracking-[0.12em] text-foreground/65">
               {user.email}
             </span>
             <motion.button
               type="button"
               onClick={signOutUser}
-              className="text-foreground/45 transition-colors hover:text-[#C1121F] dark:hover:text-[#D85A57]"
+              className="sph-icon-control"
               aria-label="Sign out"
               whileTap={{ scale: 0.9 }}
               transition={PRESS_TRANSITION}
@@ -136,7 +139,7 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
             type="button"
             onClick={onOpenLogin}
             disabled={loading}
-            className="rounded-full border border-brand-maroon/25 bg-muted px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-brand-maroon transition-colors hover:bg-brand-maroon hover:text-white disabled:opacity-50 dark:border-[#5A1C2C]/40 dark:bg-muted dark:text-[#FCA5A5] dark:hover:bg-[#5A1C2C] dark:hover:text-white"
+            className="sph-sign-in"
             whileTap={{ scale: PRESS_SCALE }}
             transition={PRESS_TRANSITION}
           >
