@@ -54,10 +54,10 @@ function resultScore(match: SheetMatch | null) {
 }
 
 function resultColor(match: SheetMatch | null) {
-  if (match?.result === 'W') return 'text-brand-sky';
+  if (match?.result === 'W') return 'text-sky-800 dark:text-sky-300';
   if (match?.result === 'L') return 'text-brand-red dark:text-red-300';
   if (match?.result === 'D') return 'text-amber-700 dark:text-amber-300';
-  return 'text-foreground/35';
+  return 'text-[var(--ui-muted)]';
 }
 
 export default function FavoriteTeamsSection({
@@ -109,7 +109,7 @@ export default function FavoriteTeamsSection({
           title="Browse all teams"
           whileTap={{ scale: PRESS_SCALE }}
           transition={PRESS_TRANSITION}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/10 bg-foreground/[0.035] text-foreground/55 transition-colors hover:border-brand-maroon/30 hover:bg-brand-maroon/10 hover:text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border/10 bg-foreground/[0.035] text-[var(--ui-muted)] transition-colors hover:border-brand-maroon/30 hover:bg-brand-maroon/10 hover:text-foreground"
         >
           <Plus size={18} />
         </motion.button>
@@ -135,7 +135,7 @@ export default function FavoriteTeamsSection({
                 exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}
                 whileTap={{ scale: PRESS_SCALE }}
                 transition={QUICK_TRANSITION}
-                className="group min-w-0 rounded-3xl border border-border/10 bg-foreground/[0.025] p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-brand-maroon/30 hover:bg-brand-maroon/[0.06]"
+                className="group min-w-0 rounded-3xl border border-border/10 bg-foreground/[0.025] p-2.5 text-left transition-colors hover:border-brand-maroon/30 hover:bg-brand-maroon/[0.06]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -146,16 +146,16 @@ export default function FavoriteTeamsSection({
                       {getTeamFavoriteLabel(favorite)}
                     </h2>
                   </div>
-                  <ChevronRight size={16} className="shrink-0 text-foreground/30 transition-transform group-hover:translate-x-0.5" />
+                  <ChevronRight size={16} className="shrink-0 text-[var(--ui-muted)] transition-transform group-hover:translate-x-0.5" />
                 </div>
 
                 <div className="mt-2.5 grid gap-2">
                   <div className="min-w-0 rounded-2xl border border-brand-navy/8 bg-white/55 p-2 dark:border-white/8 dark:bg-white/[0.025]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-[8px] font-black uppercase tracking-[0.14em] text-brand-navy/55 dark:text-brand-sky/75">
+                      <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-[var(--ui-muted)]">
                         <CalendarDays size={12} /> Next game
                       </span>
-                      <span className="shrink-0 text-[8px] font-bold uppercase text-foreground/48">
+                      <span className="shrink-0 text-[11px] font-bold uppercase text-foreground/48">
                         {compactGameDate(nextEvent)}
                       </span>
                     </div>
@@ -163,7 +163,7 @@ export default function FavoriteTeamsSection({
                       <span className="truncate text-[11px] font-black uppercase text-brand-navy dark:text-white">
                         {athleticsDataState.loading ? 'Loading schedule' : nextEvent?.eventText || 'No upcoming game'}
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 text-[8px] font-bold uppercase text-foreground/42">
+                      <span className="flex shrink-0 items-center gap-1 text-[11px] font-bold uppercase text-foreground/42">
                         <MapPin size={10} className="text-brand-sky" /> {nextEvent?.location || 'TBD'}
                       </span>
                     </div>
@@ -171,11 +171,11 @@ export default function FavoriteTeamsSection({
 
                   <div className="min-w-0 rounded-2xl border border-brand-red/8 bg-white/55 p-2 dark:border-white/8 dark:bg-white/[0.025]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-[8px] font-black uppercase tracking-[0.14em] text-brand-red/65 dark:text-red-300/75">
+                      <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-brand-red/65 dark:text-red-300/75">
                         <Trophy size={12} /> Latest result
                       </span>
                       <span className="flex items-center gap-2">
-                        <span className="text-[8px] font-bold uppercase text-foreground/48">{compactResultDate(recentMatch)}</span>
+                        <span className="text-[11px] font-bold uppercase text-foreground/48">{compactResultDate(recentMatch)}</span>
                         <strong className={`text-xs font-black ${resultColor(recentMatch)}`}>{recentMatch?.result || '—'}</strong>
                       </span>
                     </div>
