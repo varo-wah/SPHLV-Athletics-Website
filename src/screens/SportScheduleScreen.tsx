@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom';
 import { useHashRoute, navigateHash } from '../hooks/useHashRoute';
 import { parseScheduleQuery } from '../services/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Archive, CalendarDays, ChevronDown, ChevronUp, List, X } from 'lucide-react';
+import { Archive, CalendarDays, ChevronDown, ChevronUp, List } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BUNDLED_SCHEDULE, BUNDLED_SEASONS } from '../data/bundledSchedule';
 import { ScheduleEvent, ScheduleEventType } from '../data/scheduleTypes';
 import { AthleticsDataState } from '../hooks/useAthleticsData';
 import ScheduleEventNotes from '../components/ScheduleEventNotes';
-import { scheduleTimestamp } from '../utils/scheduleTime';
+import CalendarDayDetails from '../components/CalendarDayDetails';
+import { displayEventTime, scheduleTimestamp } from '../utils/scheduleTime';
 import { DivisionTab, GenderTab, SportTab } from '../types';
 import {
   IS_PROTOTYPE,
@@ -28,9 +29,8 @@ import {
   PAGE_TRANSITION,
   PRESS_SCALE,
   PRESS_TRANSITION,
-  SOFT_SPRING,
+  QUICK_TRANSITION,
   STANDARD_SPRING,
-  staggerDelay,
 } from '../config/motion';
 
 const EVENT_TYPE_STYLES: Record<ScheduleEventType, string> = {
@@ -189,12 +189,6 @@ function sportEmojiForEvent(event: ScheduleEvent) {
 
 function isMeaningfulScheduleEvent(event: ScheduleEvent) {
   return /[A-Za-z0-9]/.test(event.eventText);
-}
-
-function displayEventTime(event: ScheduleEvent) {
-  if (!event.time) return null;
-  if (/\bgym\s+\d+\s*(?:am|pm)\b/i.test(event.eventText)) return null;
-  return event.time;
 }
 
 function teamFilterClasses(filter: ScheduleTeamFilter, active: boolean) {
@@ -865,10 +859,12 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
       {typeof document !== 'undefined' && createPortal(<AnimatePresence>
         {selectedCalendarDay && (
           <motion.div
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/35 px-3 pb-24 pt-10 backdrop-blur-sm sm:items-center sm:pb-10"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 px-3 py-4 backdrop-blur-sm sm:items-center sm:p-6 dark:bg-black/60"
+            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))', paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={reduceMotion ? { duration: 0 } : QUICK_TRANSITION}
             onClick={closeCalendarDay}
           >
             <motion.div
@@ -876,92 +872,20 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
               role="dialog"
               aria-modal="true"
               aria-labelledby="calendar-day-title"
-              className="schedule-day-dialog w-full max-w-2xl overflow-hidden rounded-[2rem] border border-border/10 bg-subcard shadow-[0_10px_24px_rgba(0,0,0,0.22)]"
-              initial={{ opacity: 0, y: 42, scale: 0.94, rotateX: 8 }}
-              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-              exit={{ opacity: 0, y: 34, scale: 0.96 }}
-              transition={SOFT_SPRING}
+              aria-describedby="calendar-day-summary"
+              className="schedule-day-dialog flex max-h-full w-full max-w-[40rem] flex-col overflow-hidden rounded-[22px] border border-black/10 bg-[#f3f6fa] shadow-2xl dark:border-white/10 dark:bg-[#15181d]"
+              initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+              transition={reduceMotion ? { duration: 0 } : QUICK_TRANSITION}
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="relative overflow-hidden bg-[#C1121F] px-5 py-5 text-white">
-                <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/12" />
-                <div className="absolute -bottom-16 left-8 h-28 w-28 rounded-full bg-white/8" />
-                <div className="relative z-10 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/65">
-                      Calendar day
-                    </p>
-                    <h3 id="calendar-day-title" className="mt-1 text-2xl font-black uppercase tracking-tight">
-                      {selectedCalendarDay.label}
-                    </h3>
-                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.16em] text-white/65">
-                      {selectedCalendarDay.events.length} scheduled event{selectedCalendarDay.events.length === 1 ? '' : 's'}
-                    </p>
-                  </div>
-                  <button
-                    ref={calendarCloseRef}
-                    type="button"
-                    onClick={closeCalendarDay}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white hover:text-[#C1121F]"
-                    aria-label="Close calendar events"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="max-h-[62vh] space-y-3 overflow-y-auto p-4">
-                {selectedCalendarDay.events.map((event, index) => (
-                    <motion.article
-                      key={event.id}
-                      className="rounded-2xl border border-border/10 bg-[linear-gradient(145deg,#FFFFFF_0%,#F1F1F1_100%)] p-4 shadow-[0_3px_10px_rgba(0,0,0,0.06)] dark:bg-none dark:bg-foreground/[0.025]"
-                      initial={{ opacity: 0, y: 18, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ ...SOFT_SPRING, delay: staggerDelay(index) }}
-                    >
-                    <div className="mb-3 flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${EVENT_TYPE_STYLES[event.eventType]}`}>
-                        <span aria-hidden="true" className="mr-1.5">{EVENT_TYPE_EMOJIS[event.eventType]}</span>
-                        {event.neutralSite ? 'Neutral' : event.eventType}
-                      </span>
-                      <span
-                        className="rounded-full border border-border/10 bg-foreground/[0.035] px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/60"
-                      >
-                        <span aria-hidden="true" className="mr-1.5">{sportEmojiForEvent(event)}</span>
-                        {event.team}
-                      </span>
-                    </div>
-
-                    <h4 className="text-lg font-black uppercase leading-tight tracking-tight text-foreground">
-                      {event.eventText}
-                    </h4>
-
-                    <div className="mt-3 grid gap-2 text-[11px] font-bold uppercase tracking-[0.13em] text-foreground/50 sm:grid-cols-2">
-                      {displayEventTime(event) && !(event.timeZone && event.sourceUrl) && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span aria-hidden="true">🕒</span>
-                          {displayEventTime(event)}
-                        </span>
-                      )}
-                      {event.location && !event.sourceUrl && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <span aria-hidden="true">📍</span>
-                          {event.location}
-                        </span>
-                      )}
-                      {event.opponent && <span>🤝 Opponent: {event.opponent}</span>}
-                      {event.week && <span>🗓️ {event.week}</span>}
-                    </div>
-
-                    <ScheduleEventNotes event={event} />
-                    {event.raw && !event.sourceUrl && (
-                      <p className="mt-3 rounded-xl border border-brand-maroon/10 bg-muted px-3 py-2 text-xs font-bold text-foreground/55 dark:border-white/10 dark:bg-white/[0.07] dark:text-white/60">
-                        {event.raw}
-                      </p>
-                    )}
-                    </motion.article>
-                  ))}
-              </div>
+              <CalendarDayDetails
+                label={selectedCalendarDay.label}
+                events={selectedCalendarDay.events}
+                closeRef={calendarCloseRef}
+                onClose={closeCalendarDay}
+              />
             </motion.div>
           </motion.div>
         )}
