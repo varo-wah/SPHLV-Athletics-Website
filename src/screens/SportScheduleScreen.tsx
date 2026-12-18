@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useHashRoute, navigateHash } from '../hooks/useHashRoute';
 import { parseScheduleQuery } from '../services/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Archive, CalendarDays, ChevronDown, ChevronUp, List, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BUNDLED_SCHEDULE, BUNDLED_SEASONS } from '../data/bundledSchedule';
 import { ScheduleEvent, ScheduleEventType } from '../data/scheduleTypes';
@@ -37,7 +37,7 @@ const EVENT_TYPE_STYLES: Record<ScheduleEventType, string> = {
   Practice: 'border-[#7F1D1D]/25 bg-muted text-[#7F1D1D] dark:border-[#BFD7EA]/20 dark:bg-muted dark:text-[#BFD7EA]',
   'Home Game': 'border-brand-maroon bg-brand-maroon text-white dark:border-brand-maroon dark:bg-brand-maroon dark:text-white',
   'Away Game': 'border-[#6B7280] bg-[#6B7280] text-white dark:border-[#6B7280] dark:bg-[#6B7280] dark:text-white',
-  Tournament: 'border-[#991B1B] bg-[#991B1B] text-white dark:border-[#B5413F]/25 dark:bg-[#B5413F]/12 dark:text-[#D85A57]',
+  Tournament: 'border-[#991B1B] bg-[#991B1B] text-white dark:border-[#ff9a9a]/30 dark:bg-[#ff9696]/10 dark:text-[#ffb1b1]',
   Holiday: 'border-brand-maroon/15 bg-brand-cream text-[#1F2937] dark:border-purple-400/20 dark:bg-purple-400/10 dark:text-purple-300',
   Other: 'border-border/10 bg-foreground/[0.035] text-foreground/55',
 };
@@ -198,21 +198,22 @@ function displayEventTime(event: ScheduleEvent) {
 }
 
 function teamFilterClasses(filter: ScheduleTeamFilter, active: boolean) {
+  const selectedBlue = 'border-[#1b5376] bg-[#1b5376] text-white dark:border-[#9CCCE5] dark:bg-[#9CCCE5] dark:text-brand-navy';
   if (filter === 'All') {
     return active
-      ? 'border-[#669BBC] bg-[#669BBC] text-brand-navy shadow-[0_8px_20px_rgba(102,155,188,0.24)]'
-      : 'border-[#8FC1DD] bg-[#EAF4FA] text-[#235B7A] hover:border-[#669BBC] dark:bg-[#669BBC]/15 dark:text-[#9CCCE5]';
+      ? selectedBlue
+      : 'border-[#cfdae3] bg-[#f6f9fb] text-[#40556b] hover:border-brand-sky dark:border-white/20 dark:bg-white/5 dark:text-[#d0d9e2]';
   }
 
   const boysTeam = filter === 'VBS' || filter === 'VBV' || filter === 'SMPBB' || filter === 'VBB' || filter === 'SMPBV';
   if (boysTeam) {
     return active
-      ? 'border-[#669BBC] bg-[#DCEEF8] text-[#174D6B] ring-2 ring-[#669BBC]/25 shadow-[0_8px_20px_rgba(102,155,188,0.18)] dark:bg-[#669BBC]/25 dark:text-[#BFDFF0]'
+      ? selectedBlue
       : 'border-[#9BC8DF] bg-[#EDF7FC] text-[#286886] hover:border-[#669BBC] dark:bg-[#669BBC]/12 dark:text-[#9CCCE5]';
   }
 
   return active
-    ? 'border-[#DF8791] bg-[#FBE1E5] text-[#8F2633] ring-2 ring-[#DF8791]/25 shadow-[0_8px_20px_rgba(193,18,31,0.12)] dark:bg-[#C14D5B]/25 dark:text-[#F5BBC1]'
+    ? 'border-[#943244] bg-[#943244] text-white dark:border-[#ffb3bd] dark:bg-[#ffb3bd] dark:text-[#410c17]'
     : 'border-[#EBA8AF] bg-[#FFF0F2] text-[#A73643] hover:border-[#DF8791] dark:bg-[#C14D5B]/12 dark:text-[#F0A8B0]';
 }
 
@@ -444,42 +445,32 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
 
   return (
     <div className="schedule-page animate-in fade-in duration-500 px-4 pb-8 sm:px-6 lg:px-8 mt-4 space-y-4">
-      <header className="schedule-heading"><h1 className="text-2xl font-black uppercase tracking-tight">Schedule</h1><p className="mt-1 text-xs text-foreground/55">Games, meets and training</p></header>
+      <header className="schedule-heading">
+        <h1 className="text-2xl font-black uppercase tracking-[-0.035em]">Schedule</h1>
+        <p className="mt-0.5 text-[13px] font-medium text-[#59677a] dark:text-[#bac5d3]">Games, meets and training</p>
+      </header>
       <div className="schedule-layout">
       <section className="schedule-filters space-y-3" aria-label="Schedule filters">
         {visibleSeasons.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Schedule seasons">
+          <div className="schedule-seasons no-scrollbar" role="group" aria-label="Schedule seasons">
             {visibleSeasons.map((season) => (
               <motion.button
                 key={season}
                 type="button"
+                aria-pressed={activeSeason === season}
                 onClick={() => changeSeason(season)}
                 whileTap={{ scale: PRESS_SCALE }}
                 transition={PRESS_TRANSITION}
-                className={`group relative shrink-0 overflow-hidden rounded-2xl border px-4 py-2.5 text-left transition-colors ${
-                  activeSeason === season
-                    ? 'border-brand-sky bg-brand-sky text-brand-navy shadow-[0_12px_30px_rgba(102,155,188,0.2)]'
-                    : 'border-border/10 bg-subcard text-foreground/60 hover:border-brand-sky/35 hover:text-foreground'
-                }`}
+                className="transition-colors"
               >
-                <span className="relative z-10 flex items-center gap-3">
-                  <span className="text-xs font-black uppercase tracking-[0.14em]">
-                    {season}
-                  </span>
-                  <span className={`rounded-lg border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em] ${
-                    activeSeason === season
-                      ? 'border-brand-navy/10 bg-brand-navy text-white'
-                      : 'border-border/10 bg-foreground/[0.045] text-foreground/60'
-                  }`}>
-                    {seasonEventCounts[season] || 0}
-                  </span>
-                </span>
+                {season}
+                <span>{seasonEventCounts[season] || 0}</span>
               </motion.button>
             ))}
           </div>
         )}
 
-        <div className="schedule-team-filters -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar" aria-label="Filter schedule by team">
+        <div className="schedule-team-filters -mx-1 flex gap-1.5 overflow-x-auto px-1 no-scrollbar" role="group" aria-label="Filter schedule by team">
           {teamOptions.map((option) => {
             const active = teamFilter === option.id;
             return (
@@ -491,12 +482,13 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                 onClick={() => setTeamFilter(option.id)}
                 whileTap={{ scale: PRESS_SCALE }}
                 transition={PRESS_TRANSITION}
-                className={`relative flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.07em] transition-colors ${
+                className={`flex shrink-0 items-center rounded-full border transition-colors ${
                   teamFilterClasses(option.id, active)
                 }`}
               >
-                <span aria-hidden="true" className="relative z-10 text-sm leading-none">{option.emoji}</span>
-                <span className="schedule-team-short relative z-10">{option.label}</span><span className="schedule-team-name relative z-10">{option.title}</span>
+                <span aria-hidden="true" className="text-sm leading-none">{option.emoji}</span>
+                <span className="schedule-team-short">{option.label}</span>
+                <span className="schedule-team-name">{option.title}</span>
               </motion.button>
             );
           })}
@@ -516,7 +508,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                 onClick={() => setScheduleScope(scope.id)}
                 whileTap={{ scale: PRESS_SCALE }}
                 transition={PRESS_TRANSITION}
-                className={`relative pb-1.5 text-[10px] font-black uppercase tracking-[0.1em] transition-colors ${
+                className={`schedule-scope relative pb-1.5 transition-colors ${
                   scheduleScope === scope.id
                     ? 'text-[#235B7A] dark:text-[#9CCCE5]'
                     : 'text-foreground/70 hover:text-foreground'
@@ -539,8 +531,8 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
 
           <div className="mb-1 flex rounded-xl border border-border/10 bg-subcard p-1">
             {[
-              { id: 'list' as const, label: 'List', emoji: '📋' },
-              { id: 'calendar' as const, label: 'Calendar', emoji: '🗓️' },
+              { id: 'list' as const, label: 'List', Icon: List },
+              { id: 'calendar' as const, label: 'Calendar', Icon: CalendarDays },
             ].map((view) => {
               const active = scheduleView === view.id;
               return (
@@ -553,7 +545,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                   whileTap={{ scale: PRESS_SCALE }}
                   transition={PRESS_TRANSITION}
                   className={`relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
-                    active ? 'text-brand-navy' : 'text-foreground/40 hover:text-foreground/70'
+                    active ? 'text-brand-navy' : 'text-foreground/70 hover:text-foreground'
                   }`}
                 >
                   {active && (
@@ -563,7 +555,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                       transition={STANDARD_SPRING}
                     />
                   )}
-                  <span aria-hidden="true" className="relative z-10 text-base leading-none">{view.emoji}</span>
+                  <view.Icon aria-hidden="true" size={17} className="relative z-10" />
                 </motion.button>
               );
             })}
@@ -576,13 +568,10 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
             onClick={() => setShowArchivedWeeks((current) => !current)}
             whileTap={{ scale: PRESS_SCALE }}
             transition={PRESS_TRANSITION}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[7px] font-black uppercase tracking-[0.1em] transition-colors ${
-              showArchivedWeeks
-                ? 'border-[#9CA3AF]/35 bg-[#9CA3AF]/12 text-[#6B7280]'
-                : 'border-[#9CA3AF]/25 bg-[#9CA3AF]/8 text-[#6B7280] hover:border-[#6B7280]/35 hover:text-[#4B5563]'
-            }`}
+            aria-expanded={showArchivedWeeks}
+            className="schedule-archive inline-flex items-center gap-2 rounded-lg border border-[#d6dfe8] bg-[#f4f7fa] px-3 text-[#445369] transition-colors hover:bg-[#e8eff6] dark:border-white/15 dark:bg-white/[0.07] dark:text-[#d4deea] dark:hover:bg-white/[0.12]"
           >
-            <span aria-hidden="true" className="text-[10px] leading-none">🗃️</span>
+            <Archive aria-hidden="true" size={15} />
             {showArchivedWeeks ? 'Hide' : 'Show'} {archivedWeeks.size} archived week{archivedWeeks.size === 1 ? '' : 's'}
           </motion.button>
         )}
@@ -616,7 +605,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
               <div key={month} className="overflow-hidden rounded-3xl border border-border/10 bg-subcard shadow-[0_4px_12px_rgba(15,23,42,0.06)]">
                 <div className="flex flex-col gap-3 border-b border-border/10 bg-muted/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#C1121F]">
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#C1121F] dark:text-[#ffabab]">
                       {activeSeason}
                     </p>
                     <h3 className="mt-1 text-2xl font-black uppercase tracking-tight text-foreground">
@@ -697,7 +686,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                             {day && (
                               <>
                                 <div className="schedule-calendar-day-heading flex items-center justify-between gap-1">
-                                  <span className={`text-xs font-black ${hasEvents ? 'text-[#C1121F]' : 'text-foreground/38'}`}>
+                                  <span className={`text-xs font-black ${hasEvents ? 'text-[#C1121F] dark:text-[#ffabab]' : 'text-foreground/38 dark:text-white/65'}`}>
                                     {day.day}
                                   </span>
                                   {isToday && (
@@ -759,7 +748,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                   }`}
                 >
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#B5413F]">
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#B5413F] dark:text-[#ffabab]">
                       {activeSeason}
                     </p>
                     <h3 className="mt-1 text-xl font-black uppercase tracking-[0.08em] text-foreground">
@@ -771,12 +760,12 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                       <span className={`rounded-full border px-3 py-1 text-[9px] font-black uppercase tracking-[0.14em] ${
                         containsToday
                           ? 'border-brand-sky/35 bg-brand-sky text-brand-navy'
-                          : 'border-border/10 bg-foreground/[0.035] text-foreground/38'
+                          : 'border-border/10 bg-foreground/[0.035] text-foreground/38 dark:text-white/75'
                       }`}>
                         {containsToday ? 'This week' : 'Archived'}
                       </span>
                     )}
-                    <span className="rounded-full border border-border/10 bg-subcard px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/50">
+                    <span className="rounded-full border border-border/10 bg-subcard px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-foreground/50 dark:border-white/10 dark:bg-white/10 dark:text-white/90">
                       {events.length}
                     </span>
                     {collapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
@@ -821,12 +810,12 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                                     </span>
                                   )}
                                   {eventTime && !(event.timeZone && event.sourceUrl) && (
-                                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-foreground/38">
+                                    <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-foreground/38 dark:text-white/75">
                                       {eventTime}
                                     </span>
                                   )}
                                   {isToday && (
-                                    <span className="rounded-full bg-[#B5413F]/10 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.1em] text-[#B5413F]">
+                                    <span className="rounded-full bg-[#B5413F]/10 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.1em] text-[#B5413F] dark:text-[#ffabab]">
                                       Today
                                     </span>
                                   )}
@@ -849,7 +838,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
                                       {fixture.label}
                                     </h4>
                                     {hasMultipleFixtures && fixture.time && (
-                                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.06em] text-foreground/38">
+                                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.06em] text-foreground/38 dark:text-white/75">
                                         {fixture.time}
                                       </span>
                                     )}
@@ -887,7 +876,7 @@ export default function SportScheduleScreen({ athleticsDataState }: SportSchedul
               role="dialog"
               aria-modal="true"
               aria-labelledby="calendar-day-title"
-              className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-border/10 bg-subcard shadow-[0_10px_24px_rgba(0,0,0,0.22)]"
+              className="schedule-day-dialog w-full max-w-2xl overflow-hidden rounded-[2rem] border border-border/10 bg-subcard shadow-[0_10px_24px_rgba(0,0,0,0.22)]"
               initial={{ opacity: 0, y: 42, scale: 0.94, rotateX: 8 }}
               animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
               exit={{ opacity: 0, y: 34, scale: 0.96 }}
