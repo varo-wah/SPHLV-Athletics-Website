@@ -7,7 +7,7 @@ export default function ScheduleEventNotes({ event, showTime = false }: { event:
   if (!event.sourceUrl && !event.details) return null;
   const tournament = acscTournamentForEvent(event);
   return (
-    <div className="mt-2 space-y-1 text-xs font-semibold leading-relaxed text-foreground/55">
+    <div className="schedule-event-notes mt-2 space-y-1 text-xs font-semibold leading-relaxed text-foreground/55">
       <AcscMatchup event={event} />
       {event.status === 'Finished' && event.resultScore && <p className="font-black text-foreground">Final · SPH {event.resultScore} {event.opponent}</p>}
       {(showTime || event.timeZone) && <p>{scheduleTimeLabel(event)}</p>}

@@ -256,10 +256,22 @@ button {
   font: inherit;
 }
 
+.sph-sign-in {
+  min-height: 38px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+@container app (max-width: 21.75rem) {
+  .sph-sign-in { padding-inline: 0.625rem; }
+  .sph-sign-in svg { display: none; }
+}
+
 :is(.home-feed-controls, .schedule-filters) button:enabled {
   cursor: pointer;
 }
 
+.sph-sign-in:focus-visible,
 :is(.home-feed-controls, .schedule-filters) button:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;

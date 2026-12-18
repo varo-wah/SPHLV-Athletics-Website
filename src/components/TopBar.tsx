@@ -136,10 +136,11 @@ export default function TopBar({ isHome = false, onOpenLogin, onOpenMenu, active
             type="button"
             onClick={onOpenLogin}
             disabled={loading}
-            className="rounded-full border border-brand-maroon/25 bg-muted px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-brand-maroon transition-colors hover:bg-brand-maroon hover:text-white disabled:opacity-50 dark:border-[#5A1C2C]/40 dark:bg-muted dark:text-[#FCA5A5] dark:hover:bg-[#5A1C2C] dark:hover:text-white"
+            className="sph-sign-in inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#801929] px-3.5 text-white transition-colors enabled:cursor-pointer enabled:hover:bg-[#641321] disabled:opacity-60 dark:bg-[#ffb3bd] dark:text-[#410c17] dark:enabled:hover:bg-[#ffcad1]"
             whileTap={{ scale: PRESS_SCALE }}
             transition={PRESS_TRANSITION}
           >
+            <UserRound size={15} strokeWidth={2.2} aria-hidden="true" />
             Sign in
           </motion.button>
         )}
