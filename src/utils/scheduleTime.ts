@@ -1,5 +1,11 @@
 import type { ScheduleEvent } from '../data/scheduleTypes';
 
+/** The school sheet can contain gym numbers followed by an AM or PM session label. */
+export function displayEventTime(event: ScheduleEvent) {
+  if (!event.time || /\bgym\s+\d+\s*(?:am|pm)\b/i.test(event.eventText)) return null;
+  return event.time;
+}
+
 /** Reviewed ACSC fixtures use their host's clock; Indonesian fixtures use WIB. */
 export function scheduleTimestamp(event: Pick<ScheduleEvent, 'date' | 'time' | 'timeZone'>): number {
   if (!event.date) return Number.MAX_SAFE_INTEGER;
