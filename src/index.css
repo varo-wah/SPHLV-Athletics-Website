@@ -55,16 +55,6 @@
   --accent: #e5e7eb;
   --accent-foreground: #111827;
   --ring: #c1121f;
-  --ui-ink: #182333;
-  --ui-muted: #4e5c70;
-  --ui-line: #d5dce5;
-  --ui-control: #ffffff;
-  --ui-hover: #edf1f6;
-  --ui-accent: #86162b;
-  --ui-on-accent: #ffffff;
-  --ui-tint: #f9e9ec;
-  --ui-tint-ink: #80152a;
-  --ui-focus: #135fbc;
 }
 
 .dark {
@@ -88,16 +78,6 @@
   --accent: #333333;
   --accent-foreground: #ffffff;
   --ring: #B5413F;
-  --ui-ink: #f4f6fa;
-  --ui-muted: #bdc7d6;
-  --ui-line: #444a55;
-  --ui-control: #1b1e24;
-  --ui-hover: #2a303a;
-  --ui-accent: #ffa6b1;
-  --ui-on-accent: #360817;
-  --ui-tint: #41232d;
-  --ui-tint-ink: #ffb4bf;
-  --ui-focus: #86c5ff;
 }
 
 * {
@@ -131,7 +111,6 @@ body {
 
 .sph-layout {
   --app-header-height: 72px;
-  color: var(--ui-ink);
   background: var(--muted);
 }
 
@@ -155,10 +134,6 @@ body {
 
   .sph-topbar-home .sph-topbar-brand {
     display: contents;
-  }
-
-  .sph-topbar-home .sph-menu-trigger {
-    justify-self: start;
   }
 
   .sph-topbar-home .sph-home-links {
@@ -189,13 +164,8 @@ body {
     display: grid;
     grid-template-columns: auto 1fr auto auto;
     min-height: var(--app-header-height);
-    gap: clamp(8px, 1vw, 16px);
-    padding-inline: clamp(14px, 1.75vw, 24px);
-  }
-
-  /* Reserve the space occupied by Home links so the tabs stay put between screens. */
-  .sph-layout[data-layout='wide'] .sph-topbar-brand {
-    min-width: 18rem;
+    gap: 16px;
+    padding-inline: 24px;
   }
 
   .sph-layout[data-layout='wide'] .sph-desktop-nav {
@@ -204,20 +174,55 @@ body {
     gap: 4px;
   }
 
+  .sph-desktop-nav-link {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .sph-desktop-nav-link:hover,
+  .sph-desktop-nav-link[aria-current='page'] {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  .sph-desktop-nav-link[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--color-brand-maroon);
+  }
+
   .sph-view-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding-inline: 12px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 700;
     white-space: nowrap;
-    font-size: 13px;
-    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .sph-view-toggle:hover {
+    background: var(--accent);
+  }
+
+  .sph-view-toggle:focus-visible,
+  .sph-desktop-nav-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
   }
 
   .sph-layout[data-layout='phone'] {
     --app-shell-max-width: 32rem;
-    --app-header-height: 121px;
+    --app-header-height: 120px;
   }
 
   .sph-layout[data-layout='phone'] .sph-topbar {
@@ -229,7 +234,8 @@ body {
   .sph-layout[data-layout='phone'] .sph-view-toggle {
     grid-column: 1 / -1;
     justify-self: end;
-    min-height: 40px;
+    min-height: 32px;
+    padding-block: 5px;
   }
 
   .sph-layout[data-layout='wide'] .sph-bottom-nav {
@@ -246,18 +252,17 @@ img {
   max-width: 100%;
 }
 
-button:enabled, [role="button"]:not([aria-disabled="true"]) {
+button {
+  font: inherit;
+}
+
+:is(.home-feed-controls, .schedule-filters) button:enabled {
   cursor: pointer;
 }
 
-button, a, [role="button"] {
-  touch-action: manipulation;
-  scroll-margin-block: 8rem 6rem;
-}
-
-:is(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--ui-focus);
-  outline-offset: 3px;
+:is(.home-feed-controls, .schedule-filters) button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,7 +298,7 @@ button, a, [role="button"] {
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: var(--ui-muted);
+  color: rgba(255, 255, 255, 0.25);
 }
 
 .bg-ucl-gradient {
@@ -559,113 +564,4 @@ button, a, [role="button"] {
     border-radius: 16px;
   }
 
-}
-
-/* Shared navigation. A moving highlight never changes the button geometry. */
-.sph-topbar {
-  min-height: 72px;
-  border-color: var(--ui-line);
-  gap: 10px;
-}
-
-.sph-desktop-nav-link,
-.sph-mobile-link {
-  position: relative;
-  isolation: isolate;
-  border-radius: 12px;
-  color: var(--ui-muted);
-  font-weight: 700;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-.sph-desktop-nav-link {
-  min-height: 44px;
-  padding: 8px clamp(10px, 1.25vw, 18px);
-  font-size: 14px;
-}
-
-.sph-nav-indicator {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--ui-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 18%, transparent);
-}
-
-.sph-desktop-nav-link[aria-current],
-.sph-mobile-link[aria-current] { color: var(--ui-tint-ink); }
-
-.sph-mobile-link {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  min-height: 56px;
-  font-size: 11px;
-  letter-spacing: 0.025em;
-}
-
-.sph-bottom-nav-shell {
-  gap: 4px;
-  padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-  background: var(--header);
-  border-top: 1px solid var(--ui-line);
-  box-shadow: 0 -4px 18px rgb(0 0 0 / 6%);
-}
-
-.sph-menu-trigger, .sph-icon-control, .sph-view-toggle, .sph-sign-in {
-  flex-shrink: 0;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--ui-line);
-  background: var(--ui-control);
-  color: var(--ui-ink);
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.sph-menu-trigger, .sph-icon-control {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  padding: 0 8px;
-}
-
-.sph-menu-trigger { color: #691328; background: #fff; }
-.sph-icon-control { width: 44px; }
-.sph-home-links .sph-icon-control { border-color: transparent; background: none; }
-.sph-sign-in {
-  white-space: nowrap;
-  font-size: 14px;
-  line-height: 1.2;
-  font-weight: 700;
-  padding: 0 16px;
-  color: var(--ui-on-accent);
-  background: var(--ui-accent);
-  border-color: var(--ui-accent);
-}
-
-@media (hover: hover) {
-  .sph-icon-control:hover, .sph-view-toggle:hover, .sph-desktop-nav-link:not([aria-current]):hover {
-    background: var(--ui-hover);
-    color: var(--ui-ink);
-  }
-  .sph-menu-trigger:hover, .sph-icon-control:hover, .sph-view-toggle:hover {
-    border-color: var(--ui-accent);
-  }
-  .sph-sign-in:hover { background: color-mix(in srgb, var(--ui-accent), var(--ui-on-accent) 10%); }
-}
-.sph-icon-control:active, .sph-view-toggle:active { background: var(--ui-tint); color: var(--ui-tint-ink); }
-.sph-desktop-nav-link:active, .sph-mobile-link:active { background: var(--ui-hover); }
-
-@container app (max-width: 24rem) {
-  .sph-wordmark { font-size: 11px; letter-spacing: 0.04em; }
-  .sph-topbar { padding-inline: 12px; }
-  .sph-sign-in { padding-inline: 12px; }
-  .sph-topbar-brand { gap: 8px; }
-}
-@container app (max-width: 21.75rem) {
-  .sph-wordmark { display: none; }
 }

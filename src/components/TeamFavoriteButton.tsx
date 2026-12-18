@@ -1,5 +1,5 @@
 import { LoaderCircle, Star } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTeamFavorites } from '../contexts/TeamFavoritesContext';
 import { DivisionTab, GenderTab, SportTab } from '../types';
@@ -8,7 +8,7 @@ import {
   teamAccentProperties,
 } from '../config/teamVisualThemes';
 import type { TeamVisualTheme } from '../config/teamVisualThemes';
-import { PRESS_SCALE, STANDARD_SPRING } from '../config/motion';
+import { PRESS_SCALE, QUICK_TRANSITION, STANDARD_SPRING } from '../config/motion';
 
 interface TeamFavoriteButtonProps {
   sport: SportTab;
@@ -48,7 +48,7 @@ export default function TeamFavoriteButton({
             ? 'Remove this team from favorites'
             : 'Add this team to favorites'
       }
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border p-0 shadow-[0_3px_10px_rgba(0,0,0,0.10)] transition-colors focus-visible:outline-none disabled:cursor-wait disabled:opacity-65 ${
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border p-0 shadow-[0_3px_10px_rgba(0,0,0,0.10)] transition-all hover:-translate-y-0.5 focus-visible:outline-none disabled:cursor-wait disabled:opacity-65 ${
         favorite
           ? 'border-[#F4C95D]/35 bg-[#F4C95D] text-[#251600]'
           : 'team-accent-favorite'
@@ -57,8 +57,24 @@ export default function TeamFavoriteButton({
       animate={{ scale: favorite ? 1.04 : 1 }}
       transition={STANDARD_SPRING}
     >
-      {updating ? <LoaderCircle size={19} className="motion-safe:animate-spin" /> :
-        <Star size={20} fill={favorite ? 'currentColor' : 'none'} />}
+      <AnimatePresence mode="wait" initial={false}>
+        {updating ? (
+          <motion.span key="loading" className="flex" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={QUICK_TRANSITION}>
+            <LoaderCircle size={17} className="animate-spin" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key={favorite ? 'favorite' : 'not-favorite'}
+            className="flex"
+            initial={{ opacity: 0, rotate: -18, scale: 0.75 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 18, scale: 0.75 }}
+            transition={QUICK_TRANSITION}
+          >
+            <Star size={19} fill={favorite ? 'currentColor' : 'none'} />
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.button>
   );
 }
